@@ -19,6 +19,12 @@ html {
   scroll-padding-top: 90px;
 }
 
+/* Nothing may ever make the page scroll sideways (mobile). `clip` keeps position: sticky working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   @apply bg-ink text-white font-sans antialiased;
 }

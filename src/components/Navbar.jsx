@@ -73,7 +73,7 @@ export default function Navbar() {
 
           <Link
             to="/membership"
-            className="hidden bg-brand px-6 py-2.5 font-display text-lg tracking-wider text-black transition hover:bg-white lg:inline-block"
+            className="hidden whitespace-nowrap bg-brand px-6 py-2.5 font-display text-lg tracking-wider text-black transition hover:bg-white xl:inline-block"
           >
             Join Now
           </Link>

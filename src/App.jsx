@@ -106,7 +106,7 @@ function Home() {
         aria-label="Chat on WhatsApp"
         className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/50 transition hover:scale-110"
       >
-        <span className="absolute inset-0 animate-ping rounded-full bg-[#25d366] opacity-30" />
+        <span className="absolute inset-1 animate-ping rounded-full bg-[#25d366] opacity-30" />
         <WhatsAppIcon className="relative h-7 w-7" />
       </a>
     </>

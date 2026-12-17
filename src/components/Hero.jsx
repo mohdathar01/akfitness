@@ -1,5 +1,5 @@
-import { ArrowRight, Phone } from 'lucide-react'
-import { championPodium, logo } from '../photos'
+import { ArrowRight, Phone, Trophy } from 'lucide-react'
+import { championPodium } from '../photos'
 import { GYM, TRAINER } from '../data'
 import { Button, Marquee } from './ui'
 
@@ -10,65 +10,64 @@ const stats = [
   { value: 'Unisex', label: 'Female Trainer' },
 ]
 
+/**
+ * Cinematic hero.
+ * The photo is never darkened as a whole — only a gradient at the very top (for the
+ * navbar) and at the bottom (behind the text) — so every face stays clearly visible.
+ * Desktop: full-screen photo, text sits low on the left, under the faces.
+ * Mobile: photo on top, text below it.
+ */
 export default function Hero() {
   return (
     <section id="top" className="relative overflow-hidden bg-ink">
-      <div className="relative flex min-h-[100svh] items-center justify-center pb-16 pt-36">
-        {/* Background photo */}
-        <img
-          src={championPodium}
-          alt="Azad Khan Fitness champions holding trophies on stage"
-          fetchPriority="high"
-          className="hero-zoom absolute inset-0 h-full w-full object-cover object-[50%_35%]"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-ink" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,.65)_100%)]" />
+      <div className="relative flex flex-col lg:h-[100svh] lg:min-h-[780px] lg:justify-end">
+        {/* Photo */}
+        <div className="relative h-[54svh] min-h-[340px] w-full lg:absolute lg:inset-0 lg:h-full">
+          <img
+            src={championPodium}
+            alt="Azad Khan Fitness champions holding trophies on stage"
+            fetchPriority="high"
+            className="hero-zoom h-full w-full object-cover object-[45%_40%] lg:object-[50%_60%]"
+          />
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent lg:h-[50%] lg:via-ink/75" />
+        </div>
 
         {/* Content */}
-        <div className="relative z-10 mx-auto max-w-5xl px-5 text-center">
-          <img
-            data-reveal
-            src={logo}
-            alt=""
-            aria-hidden="true"
-            className="mx-auto mb-6 h-20 w-20 drop-shadow-[0_0_25px_rgba(243,107,28,.5)] md:h-24 md:w-24"
-          />
-          <p
-            data-reveal
-            style={{ '--d': '80ms' }}
-            className="font-display text-xl tracking-[0.35em] text-brand md:text-2xl"
-          >
-            Home Of Champions
-          </p>
-          <h1
-            data-reveal
-            style={{ '--d': '160ms' }}
-            className="mt-3 font-display text-[17vw] leading-[0.85] tracking-wide drop-shadow-[0_4px_30px_rgba(0,0,0,.6)] sm:text-8xl md:text-[8.5rem] lg:text-[10rem]"
-          >
-            Train Like
-            <br />A <span className="text-brand">Champion</span>
-          </h1>
-          <p
-            data-reveal
-            style={{ '--d': '240ms' }}
-            className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/80 md:text-lg"
-          >
-            <span className="font-semibold text-white">Azad Khan Fitness</span> — Garh Mukteshwar&apos;s
-            premium unisex gym. Strength, cardio &amp; personal training with {TRAINER.experience}+ years of
-            coaching experience.
-          </p>
+        <div className="relative z-10 mx-auto -mt-14 w-full max-w-7xl px-5 pb-12 lg:mt-0 lg:pb-16">
           <div
             data-reveal
-            style={{ '--d': '320ms' }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-4"
+            className="inline-flex items-center gap-2 bg-brand px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-black md:text-xs"
           >
-            <Button to="/membership">
-              Join Now <ArrowRight size={20} className="transition group-hover:translate-x-1" />
-            </Button>
-            <Button href={`tel:+91${GYM.phones[0]}`} variant="outline" className="bg-black/30 backdrop-blur">
-              <Phone size={18} /> Call Now
-            </Button>
+            <Trophy size={14} /> Home of Mr. Meerut Champion
+          </div>
+
+          <h1
+            data-reveal
+            style={{ '--d': '100ms' }}
+            className="mt-5 font-display text-[15vw] leading-[0.88] tracking-wide drop-shadow-[0_4px_24px_rgba(0,0,0,.7)] sm:text-8xl lg:text-[5.75rem] xl:text-[6.75rem]"
+          >
+            Where Champions <br className="lg:hidden" />Are <span className="text-brand">Made</span>
+          </h1>
+
+          <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <p
+              data-reveal
+              style={{ '--d': '180ms' }}
+              className="max-w-xl text-base leading-relaxed text-white/80 md:text-lg"
+            >
+              <span className="font-semibold text-white">Azad Khan Fitness</span> — Garh Mukteshwar&apos;s
+              premium unisex gym. Strength, cardio &amp; personal training with {TRAINER.experience}+ years
+              of coaching experience.
+            </p>
+            <div data-reveal style={{ '--d': '260ms' }} className="flex shrink-0 flex-wrap gap-3 sm:gap-4">
+              <Button to="/membership">
+                Join Now <ArrowRight size={20} className="transition group-hover:translate-x-1" />
+              </Button>
+              <Button href={`tel:+91${GYM.phones[0]}`} variant="outline" className="bg-black/40 backdrop-blur">
+                <Phone size={18} /> Call Now
+              </Button>
+            </div>
           </div>
         </div>
       </div>
