@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react'
 import { Check, ArrowRight } from 'lucide-react'
 import { waLink } from '../data'
+import { api } from '../lib/api'
 import { Eyebrow } from './ui'
 
-const plans = [
+// Shown until (or if) the live plans can't be loaded from the admin panel.
+const FALLBACK_PLANS = [
   {
     months: 3,
     name: 'Kickstart',
@@ -29,7 +32,30 @@ const perks = [
   'Personal training on request',
 ]
 
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+
+/** Big number + unit: 3 Months, 1 Year, 18 Months … */
+const duration = (m) => (m % 12 === 0 ? [m / 12, m === 12 ? 'Year' : 'Years'] : [m, m === 1 ? 'Month' : 'Months'])
+
+/** Plans & fees are managed in Admin → Plans & Fees. */
+function usePlans() {
+  const [plans, setPlans] = useState(FALLBACK_PLANS)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    api('/public/plans', { auth: false, signal: ctrl.signal })
+      .then(({ plans: live }) => {
+        if (live?.length) {
+          setPlans(live.map((p) => ({ months: p.durationMonths, name: p.name, tagline: p.tagline, featured: p.featured, price: p.price })))
+        }
+      })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [])
+  return plans
+}
+
 export default function Membership() {
+  const plans = usePlans()
   return (
     <section id="membership" className="grain relative bg-ink-soft py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5">
@@ -43,15 +69,17 @@ export default function Membership() {
             </h2>
           </div>
           <p data-reveal className="max-w-sm text-white/60">
-            Simple plans, no hidden charges. Message us on WhatsApp or call for current fees and
-            offers.
+            Simple plans, no hidden charges. Message us on WhatsApp or call for offers and
+            personal training.
           </p>
         </div>
 
         <div className="mt-16 grid gap-6 md:grid-cols-3 md:gap-4 lg:gap-6">
-          {plans.map((p, i) => (
+          {plans.map((p, i) => {
+            const [num, unit] = duration(p.months)
+            return (
             <div
-              key={p.months}
+              key={`${p.name}-${p.months}`}
               data-reveal
               style={{ '--d': `${i * 100}ms` }}
               className={`group relative flex flex-col border p-8 transition-all duration-300 hover:-translate-y-2 md:p-6 lg:p-10 ${
@@ -68,14 +96,16 @@ export default function Membership() {
 
               <p className="text-sm font-bold uppercase tracking-[0.3em] text-brand">{p.name}</p>
               <div className="mt-4 flex items-end gap-3">
-                <span className="font-display text-[6rem] leading-[0.8] lg:text-[7rem]">
-                  {p.months === 12 ? '1' : p.months}
-                </span>
-                <span className="pb-2 font-display text-3xl text-white/70">
-                  {p.months === 12 ? 'Year' : 'Months'}
-                </span>
+                <span className="font-display text-[6rem] leading-[0.8] lg:text-[7rem]">{num}</span>
+                <span className="pb-2 font-display text-3xl text-white/70">{unit}</span>
               </div>
-              <p className="mt-4 text-white/60">{p.tagline}</p>
+              {p.price > 0 && (
+                <p className="mt-5 font-display text-4xl tracking-wide text-brand">
+                  {inr.format(p.price)}
+                  <span className="ml-2 font-sans text-sm font-medium tracking-normal text-white/45">total</span>
+                </p>
+              )}
+              {p.tagline && <p className="mt-4 text-white/60">{p.tagline}</p>}
 
               <ul className="mt-8 flex-1 space-y-3 border-t border-white/10 pt-8">
                 {perks.map((perk) => (
@@ -88,7 +118,7 @@ export default function Membership() {
 
               <a
                 href={waLink(
-                  `Hi, I want to join the ${p.months === 12 ? '1 Year' : `${p.months} Months`} membership at Azad Khan Fitness. Please share the fees.`,
+                  `Hi, I want to join the ${num} ${unit} (${p.name}) membership at Azad Khan Fitness.${p.price > 0 ? '' : ' Please share the fees.'}`,
                 )}
                 target="_blank"
                 rel="noreferrer"
@@ -98,10 +128,11 @@ export default function Membership() {
                     : 'border border-white/20 hover:border-brand hover:bg-brand hover:text-black'
                 }`}
               >
-                Enquire Now <ArrowRight size={18} />
+                {p.price > 0 ? 'Join Now' : 'Enquire Now'} <ArrowRight size={18} />
               </a>
             </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

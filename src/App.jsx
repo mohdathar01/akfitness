@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -14,6 +14,9 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import { WhatsAppIcon } from './components/ui'
 import { NAV, waLink } from './data'
+
+// Admin panel is loaded only when someone opens /admin — visitors never download it.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 const BASE_TITLE = document.title
 const SECTIONS = Object.fromEntries(NAV.map((n) => [n.to.slice(1), n.label]))
@@ -136,6 +139,14 @@ function NotFound() {
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="/admin/*"
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-ink" />}>
+            <AdminApp />
+          </Suspense>
+        }
+      />
       <Route path="/:section?" element={<Home />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

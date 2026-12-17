@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
-Sitemap: https://azadkhanfitness.com/sitemap.xml
+Sitemap: https://www.akfitnes.com/sitemap.xml

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, X, Phone, Clock } from 'lucide-react'
+import { Menu, X, Phone, Clock, Lock } from 'lucide-react'
 import { logo } from '../photos'
 import { GYM, NAV } from '../data'
 
@@ -32,9 +32,14 @@ export default function Navbar() {
             <Clock size={13} /> {GYM.timings.map((t) => t.time).join('  |  ')}
           </span>
           <span className="truncate sm:hidden">Unisex Gym</span>
-          <a href={`tel:+91${GYM.phones[0]}`} className="flex items-center gap-2 hover:underline">
-            <Phone size={13} /> +91 {GYM.phones[0]}
-          </a>
+          <div className="flex items-center gap-4 sm:gap-6">
+            <a href={`tel:+91${GYM.phones[0]}`} className="flex items-center gap-2 hover:underline">
+              <Phone size={13} /> +91 {GYM.phones[0]}
+            </a>
+            <Link to="/admin/login" className="flex items-center gap-1.5 border-l border-black/25 pl-4 hover:underline sm:pl-6">
+              <Lock size={12} /> Admin
+            </Link>
+          </div>
         </div>
       </div>
 

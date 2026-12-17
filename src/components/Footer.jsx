@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Lock } from 'lucide-react'
 import { logo } from '../photos'
 import { GYM, NAV, waLink } from '../data'
 import { FacebookIcon, InstagramIcon, Marquee, WhatsAppIcon } from './ui'
@@ -58,7 +59,12 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-8 text-xs text-white/40 md:flex-row">
-          <p>© {YEAR} Azad Khan Fitness. All rights reserved.</p>
+          <p>
+            © {YEAR} Azad Khan Fitness. All rights reserved.
+            <Link to="/admin/login" className="ml-3 inline-flex items-center gap-1 text-white/55 transition hover:text-brand">
+              <Lock size={11} /> Admin Login
+            </Link>
+          </p>
           <p>{GYM.address.join(', ')}</p>
         </div>
       </div>

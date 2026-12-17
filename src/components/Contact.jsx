@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { MapPin, Phone, Mail, Send, Clock, Navigation } from 'lucide-react'
 import { logo } from '../photos'
 import { GYM, waLink } from '../data'
+import { api } from '../lib/api'
 import { Eyebrow } from './ui'
 
 const field =
   'w-full border border-line bg-black/40 px-4 py-3.5 text-white placeholder:text-white/35 outline-none transition focus:border-brand'
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', phone: '', plan: '', message: '' })
+  const [form, setForm] = useState({ name: '', phone: '', plan: '', message: '', website: '' })
+  const [sent, setSent] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const submit = (e) => {
@@ -22,7 +24,16 @@ export default function Contact() {
     ]
       .filter(Boolean)
       .join('\n')
+    // Save the lead in the admin panel (in the background — WhatsApp must open
+    // right away or the browser treats it as a popup).
+    api('/public/enquiries', {
+      method: 'POST',
+      auth: false,
+      keepalive: true,
+      body: { name: form.name, phone: form.phone, interest: form.plan, message: form.message, website: form.website },
+    }).catch(() => {})
     window.open(waLink(msg), '_blank', 'noopener')
+    setSent(true)
   }
 
   const info = [
@@ -91,6 +102,17 @@ export default function Contact() {
             <h3 className="font-display text-4xl tracking-wide">Free Enquiry</h3>
             <p className="mt-1 text-sm text-white/50">We usually reply within a few hours.</p>
 
+            {/* Honeypot for spam bots — hidden from people */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={form.website}
+              onChange={set('website')}
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               <input required placeholder="Your Name *" value={form.name} onChange={set('name')} className={field} />
               <input
@@ -125,6 +147,11 @@ export default function Contact() {
             >
               Send on WhatsApp <Send size={20} />
             </button>
+            {sent && (
+              <p role="status" className="mt-3 text-center text-sm text-emerald-300">
+                Thanks {form.name.split(' ')[0]}! We&apos;ve received your enquiry and will contact you soon.
+              </p>
+            )}
           </form>
         </div>
 
